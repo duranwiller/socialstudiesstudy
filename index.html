@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Constitution Study Quiz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    text-align: center;
+    padding: 30px;
+}
+
+.container {
+    max-width: 750px;
+    margin: auto;
+}
+
+button {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    background: #2563eb;
+    color: white;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+#feedback {
+    margin-top: 15px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+#nextBtn {
+    background: #16a34a;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>📚 Constitution Study Quiz</h1>
+
+<h2 id="question"></h2>
+<div id="choices"></div>
+
+<div id="feedback"></div>
+
+<button id="nextBtn" onclick="nextQuestion()">Next</button>
+
+<h3 id="score"></h3>
+</div>
+
+<script>
+
+const questions = [
+
+/* Legislative */
+{
+q:"What is a filibuster?",
+choices:[
+"A vote override",
+"Delaying voting by speaking at length",
+"A law passed quickly",
+"A committee vote"
+],
+a:"Delaying voting by speaking at length"
+},
+
+/* Executive */
+{
+q:"Which article of the Constitution discusses the Executive Branch?",
+choices:["I","II","III","IV"],
+a:"II"
+},
+
+{
+q:"What is the main power of the Executive Branch",
+choices:[
+"Make laws",
+"Enforce laws",
+"Interpret laws",
+"Rewrite Constitution"
+],
+a:"Enforce laws"
+},
+
+{
+q:"How long is a presidential term?",
+choices:["2 years","4 years","6 years","8 years"],
+a:"4 years"
+},
+
+{
+q:"How many terms can a president serve?",
+choices:["1","2","3","Unlimited"],
+a:"2"
+},
+
+{
+q:"What are the three qualifications to become president?",
+choices:[
+"35+ years old, natural born citizen, 14 years US resident",
+"30 years old, born in US, 10 years resident",
+"40 years old, senator experience required",
+"None of the above"
+],
+a:"35+ years old, natural born citizen, 14 years US resident"
+},
+
+{
+q:"What is an executive order?",
+choices:[
+"A law passed by Congress",
+"Judicial ruling",
+"A presidential directive with legal force",
+"A state law"
+],
+a:"A presidential directive with legal force"
+},
+
+{
+q:"How can an executive order be overturned?",
+choices:[
+"Congress or courts",
+"Only president",
+"States vote",
+"It cannot be overturned"
+],
+a:"Congress or courts"
+},
+
+{
+q:"How many Cabinet departments are there today?",
+choices:["10","12","15","20"],
+a:"15"
+},
+
+{
+q:"What did Executive Order 9066 do?",
+choices:[
+"Ended segregation in military",
+"Japanese American internment",
+"Freed enslaved people",
+"Created Constitution"
+],
+a:"Japanese American internment"
+},
+
+{
+q:"What did Executive Order 9981 do?",
+choices:[
+"Desegregated the military",
+"Started WWII",
+"Created internment camps",
+"Expanded Congress power"
+],
+a:"Desegregated the military"
+},
+
+{
+q:"Which president issued the most executive orders?",
+choices:["Lincoln","FDR","Obama","Washington"],
+a:"FDR"
+},
+
+/* Judicial */
+{
+q:"Which article covers the Judicial Branch?",
+choices:["I","II","III","IV"],
+a:"III"
+},
+
+{
+q:"Main power of Judicial Branch?",
+choices:[
+"Enforce laws",
+"Interpret laws",
+"Make laws",
+"Command military"
+],
+a:"Interpret laws"
+},
+
+{
+q:"How many associate justices are there?",
+choices:["6","7","8","9"],
+a:"8"
+},
+
+{
+q:"Who appoints Supreme Court justices?",
+choices:["President","Congress","States","Voters"],
+a:"President"
+},
+
+{
+q:"What is judicial review?",
+choices:[
+"President veto power",
+"Court decides constitutionality of laws",
+"Congress rewrites laws",
+"State law override"
+],
+a:"Court decides constitutionality of laws"
+},
+
+/* Articles IV–VII */
+{
+q:"What is Full Faith and Credit?",
+choices:[
+"States ignore each other",
+"States must respect other states' laws/records",
+"Federal courts only",
+"President approval"
+],
+a:"States must respect other states' laws/records"
+},
+
+{
+q:"What does Supremacy Clause mean?",
+choices:[
+"State laws are strongest",
+"Federal law overrides state law",
+"Courts are optional",
+"States make federal laws"
+],
+a:"Federal law overrides state law"
+},
+
+{
+q:"Can a state form a new state from its territory?",
+choices:[
+"No ever",
+"Yes with Congress approval",
+"Yes anytime",
+"Only president allows it"
+],
+a:"Yes with Congress approval"
+},
+
+{
+q:"What does amending the Constitution mean?",
+choices:[
+"Deleting it",
+"Formal change/addition",
+"Ignoring it",
+"Replacing government"
+],
+a:"Formal change/addition"
+},
+
+{
+q:"What is the Bill of Rights?",
+choices:[
+"First 10 amendments",
+"Original Constitution",
+"Court rules",
+"Presidential powers"
+],
+a:"First 10 amendments"
+},
+
+{
+q:"How many amendments are there?",
+choices:["10","20","27","30"],
+a:"27"
+},
+
+{
+q:"First state to ratify Constitution?",
+choices:["Virginia","Delaware","New York","Rhode Island"],
+a:"Delaware"
+}
+
+];
+
+let current = 0;
+let score = 0;
+
+questions.sort(()=>Math.random()-0.5);
+
+function loadQuestion(){
+
+document.getElementById("feedback").innerHTML = "";
+
+let q = questions[current];
+
+document.getElementById("question").innerText =
+`Q${current+1}: ${q.q}`;
+
+let choicesDiv = document.getElementById("choices");
+choicesDiv.innerHTML = "";
+
+let shuffled = [...q.choices].sort(()=>Math.random()-0.5);
+
+shuffled.forEach(choice=>{
+let btn = document.createElement("button");
+btn.innerText = choice;
+btn.onclick = () => checkAnswer(choice);
+choicesDiv.appendChild(btn);
+});
+
+}
+
+function checkAnswer(choice){
+
+let correct = questions[current].a;
+
+if(choice === correct){
+document.getElementById("feedback").innerHTML = "✅ Correct!";
+score++;
+} else {
+document.getElementById("feedback").innerHTML =
+`❌ Wrong! Correct: ${correct}`;
+}
+
+document.querySelectorAll("#choices button")
+.forEach(b => b.disabled = true);
+
+}
+
+function nextQuestion(){
+
+current++;
+
+if(current >= questions.length){
+
+let msg = "";
+
+if(score >= questions.length * 0.85){
+msg = "Locked in. You’re ready.";
+}
+else if(score >= questions.length * 0.6){
+msg = "Pretty good — review weak areas.";
+}
+else {
+msg = "You need another full review pass.";
+}
+
+document.querySelector(".container").innerHTML = `
+<h1>Quiz Complete</h1>
+<h2>Your Score: ${score}/${questions.length}</h2>
+<h3>${msg}</h3>
+`;
+
+return;
+}
+
+loadQuestion();
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
